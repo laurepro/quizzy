@@ -7,5 +7,5 @@ services:
     container_name: quizzy
     network_mode: host
     environment:
-      QUIZZY_HOST_IP: ${QUIZZY_HOST_IP:-}
+      PORT: ${PORT:-4000}
     restart: unless-stopped

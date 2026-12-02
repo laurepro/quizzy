@@ -72,8 +72,6 @@ const contentTypes = {
   '.aup3': 'application/octet-stream'
 }
 const getNetworkAddress = () => {
-  if (process.env.QUIZZY_HOST_IP) return process.env.QUIZZY_HOST_IP
-
   const interfaces = os.networkInterfaces()
 
   // Récupère toutes les adresses IPv4 non internes avec le nom de leur interface
@@ -895,8 +893,12 @@ ensureStartupData(autoConfig.loadEntries)
   })
   .then(() => {
     markSocketActivity()
-    httpServer.listen(4000, '0.0.0.0', function() {
-      console.log('Listening at: http://0.0.0.0:4000')
+    const port = Number(process.env.PORT || 4000)
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('PORT doit être un nombre entier entre 1 et 65535.')
+    }
+    httpServer.listen(port, '0.0.0.0', function() {
+      console.log(`Listening at: http://0.0.0.0:${port}`)
     })
   })
   .catch((error) => {
