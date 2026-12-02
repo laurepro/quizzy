@@ -3,12 +3,21 @@
 > Quizzy — gestion des questions, des réponses et des scores pour vos quiz
 
 ## Fonctions
-- Choix de réponse configurables pour chaque question, sur smartphone et PC
+- Gestion complète d'un jeu de quiz avec calcul des scores
 - Tableau de bord avec QRCode de connexion, liste des scores et buzzers activés 
-- Tableau de contrôle pour valider les réponses
+- Tableau de contrôle pour contrôler le jeu et valider les réponses
+  - Mode manuel : Choix de réponse configurables pour chaque question
+  - Mode automatique : appels d'API ou d'IA pour générer les questions
+
+Adaptive : les tableaux fonctionnent sur tous les supports : TV, PC, Tablette, Smartphone
+
+Configuration idéale :
+- `board` (tableau de bord) sur un grand écran, visible de tous (TV, Tablette)
+- `host` (Contrôle du jeu) sur un smartphone ou une tablette
+- `user` (joueur) sur un smarphone 
 
 ## Utilisation
-1. Installer les dépendances `socket.io` et `qrcode`:
+1. Installer les dépendances:
   ```
   npm install
   ```
@@ -22,17 +31,52 @@
   ```
 4. Scanner le QRCode de contrôle pour le maître du jeu, ou le QRCode de joueur pour rejoindre le jeu
 
-Le mode « Wikipedia » nécessite une clé Gemini disponible dans la variable d’environnement `GEMINI_API_KEY`. Le modèle peut être remplacé avec `GEMINI_MODEL` (par défaut : `gemini-3.5-flash-lite`).
+## Variables d'environnement
 
-## Installation comme application (PWA)
-Les pages `/board`, `/user` et `/host` peuvent être installées séparément depuis le navigateur. Ouvrez la page voulue, puis choisissez « Installer l'application » ou « Ajouter à l'écran d'accueil » dans le menu du navigateur.
+```dotenv
+# Gemini (modes Gemini et source « Wikipedia »)
+GEMINI_API_KEY=votre-cle-api-gemini
+GEMINI_MODEL=modele-gemini
 
-L'installation et le cache hors ligne nécessitent une connexion sécurisée en HTTPS (ou `localhost`). Hors ligne, les pages et ressources déjà mises en cache s'ouvrent, mais les fonctions de buzzer nécessitent toujours une connexion au serveur.
+# Ollama (si une source Ollama est activée)
+OLLAMA_IP=127.0.0.1
+OLLAMA_MODEL=votre-modele-ollama
+```
+
+- `GEMINI_API_KEY` : clé API Gemini. Requise pour les sources Gemini et « Wikipedia ».
+- `GEMINI_MODEL` : modèle utilisé par Gemini. Facultative ; valeur par défaut : `gemini-3.5-flash-lite`.
+- `OLLAMA_IP` : adresse IP ou nom d'hôte du serveur Ollama, joignable depuis Quizzy.
+- `OLLAMA_MODEL` : nom du modèle disponible sur ce serveur Ollama ; valeur par defaut : `phi4-mini`
+
+> GEMINI_API_KEY doit être céé avec un compte google ici :  [https://aistudio.google.com/api-keys](https://aistudio.google.com/api-keys) 
 
 ## Utilisation avec Docker Compose
 ```
 docker compose up -d --build
 ```
+
+## Questionnaires automatiques
+
+### QuizzAPI.com
+[https://quizzapi.fr/](https://quizzapi.fr/)  
+API de telechargement de questionnaire (utilisé dans le mode QuizzAPI.com)
+
+### Wikipedia
+[Wiki-FR-QA](https://huggingface.co/datasets/CGCTG/french_qa)  
+Base de données de 83 900 questions tirées de Wikipedia
+> les questions/réponses sont simplifiées à l'aide de Gemini, la clé API est nécessaire
+
+### Gemini
+[https://aistudio.google.com/api-reference](https://aistudio.google.com/api-reference)  
+Génération du questionnaire par prompt à la demande utilisant Google Gemini
+
+* `Gemini : Quiz AI` generation de question typiques d'un quiz
+* `Gemini : On rigole ?` Quiz AI mais avec une bonne dose d'humour et d'absurde
+* `Gemini : Trouver l'intrus` Quiz AI avec une mauvaise réponse à trouver
+
+### Ollama
+[https://ollama.com/](https://ollama.com/)  
+Génération du questionnaire par prompt à la demande utilisant Ollama en local
 
 ## License
 [MIT](LICENSE)

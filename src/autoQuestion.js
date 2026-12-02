@@ -12,6 +12,11 @@ const normalize = (value) => clean(value)
 
 const recentElementsPath = path.resolve(__dirname, '..', 'data', 'recent-elements.json')
 let recentElementsByPart
+const resetRecentElements = async () => {
+  recentElementsByPart = {}
+  await fs.promises.mkdir(path.dirname(recentElementsPath), { recursive: true })
+  await fs.promises.writeFile(recentElementsPath, '{}', 'utf8')
+}
 const uniqueRecentStrings = (items) => {
   if (!Array.isArray(items)) return []
   const unique = new Map()
@@ -543,6 +548,7 @@ const fetchWikifrqaPayload = async (sources) => {
 }
 
 module.exports = {
+  resetRecentElements,
   fetchTopgeminiPayload,
   fetchTopollamaPayload,
   fetchFungeminiPayload,

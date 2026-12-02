@@ -889,6 +889,9 @@ user.on('connection', (socket) => {
 
 ensureStartupData(autoConfig.loadEntries)
   .then(() => {
+    return autoQuestion.resetRecentElements()
+  })
+  .then(() => {
     markSocketActivity()
     httpServer.listen(4000, '0.0.0.0', function() {
       console.log('Listening at: http://0.0.0.0:4000')
