@@ -6,4 +6,6 @@ services:
     pull_policy: build
     container_name: quizzy
     network_mode: host
+    environment:
+      QUIZZY_HOST_IP: ${QUIZZY_HOST_IP:-}
     restart: unless-stopped

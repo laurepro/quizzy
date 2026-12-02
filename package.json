@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/server.js"
   },
-  "author": "Shatrughn Gupta",
+  "author": "Laurent PROTT",
   "license": "MIT",
   "dependencies": {
     "hyparquet": "^1.33.2",

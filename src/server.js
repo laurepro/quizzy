@@ -72,6 +72,8 @@ const contentTypes = {
   '.aup3': 'application/octet-stream'
 }
 const getNetworkAddress = () => {
+  if (process.env.QUIZZY_HOST_IP) return process.env.QUIZZY_HOST_IP
+
   const interfaces = os.networkInterfaces()
 
   // Récupère toutes les adresses IPv4 non internes avec le nom de leur interface
