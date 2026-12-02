@@ -1,0 +1,83 @@
+quizzapi:
+  name: QuizzAPI.com
+  type: api
+  url: https://quizzapi.fr/api/v2/quiz?limit={limit}&category={category}&difficulty={difficulty}
+  difficulties:
+    facile : 1
+    normal : 3
+    difficile : 5
+  categories:
+    musique : musique
+    culture générale : culture_generale
+    Arts et littérature : art_litterature
+    TV et cinéma : tv_cinema
+    Actualités et politique : actu_politique
+    sport : sport
+    Jeux vidéos : jeux_videos
+    Histoire : histoire
+    Géographie : geographie
+    Science : science
+    Gastronomie : gastronomie
+subcategory:
+  url: https://generativelanguage.googleapis.com/v1beta/interactions
+  prompt:
+wikifrqa: 
+  name: Wikipedia
+  type: load
+  model: ${GEMINI_MODEL}
+  url: https://huggingface.co/datasets/CGCTG/french_qa/resolve/main/data/train-00000-of-00001.parquet
+  file: data/source/wiki-fr-qa.parquet
+topgemini:
+  name: Gemini : Quiz AI
+  type: ai
+  url: https://generativelanguage.googleapis.com/v1beta/interactions
+  model: ${GEMINI_MODEL}
+  prompt: >-
+    Génère un quiz avec une question, une réponse correcte et trois réponses incorrectes.
+    Utilise impérativement la catégorie {category}, la sous catégorie {subcategory} et la difficulté {difficulty}.
+    Évite impérativement les sujets concernant les réponses déjà utilisées : {recent_responses}
+    Formate la réponse sous forme de JSON avec les clés "question", "answer", "badAnswers" et "explanation".
+    Assure-toi que la question fait entre 5 et 300 caractères et que chaque réponse fait entre 1 et 100 caractères. 
+    Ne répète pas les réponses et assure-toi que les réponses incorrectes sont plausibles.  
+    Retourne uniquement le JSON sans texte supplémentaire.
+fungemini:
+  name: Gemini : On rigole ?
+  type: ai
+  url: https://generativelanguage.googleapis.com/v1beta/interactions
+  model: ${GEMINI_MODEL}
+  prompt: >-
+    Génère un quiz avec une question, une réponse correcte et trois réponses incorrectes.
+    Utilise une tournure humoristique pour la question et les réponse.
+    Utilise impérativement la catégorie {category}, la sous catégorie {subcategory} et la difficulté {difficulty}.
+    Évite impérativement les sujets concernant les réponses déjà utilisées : {recent_responses}
+    Formate la réponse sous forme de JSON avec les clés "question", "answer", "badAnswers" et "explanation".
+    Assure-toi que la question fait entre 5 et 300 caractères et que chaque réponse fait entre 1 et 100 caractères. 
+    Ne répète pas les réponses et assure-toi que les réponses incorrectes sont plausibles.  
+    Retourne uniquement le JSON sans texte supplémentaire.
+badgemini:
+  name: Gemini : Trouver l'intrus
+  type: ai
+  url: https://generativelanguage.googleapis.com/v1beta/interactions
+  model: ${GEMINI_MODEL}
+  prompt: >-
+    Génère un quizz avec une question de type "Chercher l'intrus" comportant une réponse incorrecte et trois réponses correctes.
+    la réponse à trouver est la réponse incorrecte unique (l'intrus).
+    utilise impérativement la catégorie {category}, la sous catégorie {subcategory} et la difficulté {difficulty}.
+    Évite impérativement les sujets concernant les réponses déjà utilisées : {recent_responses}
+    Formate la réponse sous forme de JSON avec les clés "question", "answer" (intrus), "badAnswers" (réponses correctes) et "explanation" (pourquoi l'intrus est incorrect).
+    Assure-toi que la question fait entre 5 et 300 caractères et que chaque réponse fait entre 1 et 100 caractères. 
+    Ne répète pas les réponses et assure-toi que la réponse incorrecte est plausible.  
+    Retourne uniquement le JSON conforme au schéma demandé.
+topollama:
+  name: Ollama : Quiz interactif
+  type: ai
+  url: http://${OLLAMA_IP}:11434/api/generate
+  model: ${OLLAMA_MODEL}
+  prompt: >-
+    Génère un quiz avec une question, une réponse correcte et trois réponses incorrectes.
+    Utilise impérativement la catégorie {category}, la sous catégorie {subcategory} et la difficulté {difficulty}.
+    Évite impérativement les sujets concernant les réponses déjà utilisées : {recent_responses}
+    Formate la réponse sous forme de JSON avec les clés "question", "answer", "badAnswers" et "explanation".
+    Assure-toi que la question fait entre 5 et 300 caractères et que chaque réponse fait entre 1 et 100 caractères. 
+    Ne répète pas les réponses et assure-toi que les réponses incorrectes sont plausibles.  
+    Retourne uniquement le JSON sans texte supplémentaire.

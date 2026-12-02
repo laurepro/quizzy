@@ -1,0 +1,730 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Quizzy</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1"
+    />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="manifest" href="/manifest-user.webmanifest" />
+    <meta name="theme-color" content="#000000" />
+    <style type="text/css">
+      * {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      @font-face {
+        font-family: "Komika text";
+        font-style: normal;
+        src:
+          local("Komika Text"),
+          local("Komika text"),
+          url("KOMTXT__.ttf") format("truetype");
+      }
+
+      html {
+        height: 100%;
+      }
+
+      :root {
+        --profile-size: clamp(3.5rem, 14vmin, 5rem);
+      }
+
+      body {
+        height: 100%;
+        margin: 0 auto;
+        padding-bottom: 6%;
+        box-sizing: border-box;
+        text-align: center;
+        font-family: "Komika text", sans-serif;
+        background-color: black;
+        color: white;
+      }
+
+      .hide {
+        display: none !important;
+      }
+      .show {
+        display: block !important;
+      }
+      .active {
+        color: greenyellow;
+      }
+
+      #user-score {
+        display: flex;
+        width: var(--profile-size);
+        height: var(--profile-size);
+        flex: 0 0 var(--profile-size);
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        border-radius: 50%;
+        background-color: orangered;
+        color: white;
+        font-size: clamp(1.5rem, 8vmin, 3rem);
+        font-weight: bold;
+        margin: 0 -0.5rem 0 0;
+        text-align: center;
+      }
+
+      #user-score[hidden] {
+        display: none;
+      }
+
+      #user-profile {
+        display: flex;
+        box-sizing: border-box;
+        align-items: center;
+        gap: 0.75rem;
+        flex: 0 0 var(--profile-size);
+        width: min(100%, 32rem);
+        height: var(--profile-size);
+        padding: 0 0.5rem 0 0;
+        border-radius: 9999px;
+        background-color: #3995f9;
+      }
+
+      #user-profile[hidden] {
+        display: none;
+      }
+
+      #profile-avatar {
+        display: block;
+        flex: 0 0 var(--profile-size);
+        object-fit: cover;
+        width: var(--profile-size);
+        height: var(--profile-size);
+        border-radius: 50%;
+        background-color: white;
+      }
+
+      #profile-name {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-size: clamp(2rem, 10vmin, 3rem);
+      }
+
+      #user-input {
+        padding: 0 5%;
+      }
+
+      label {
+        display: inline-block;
+        margin-bottom: 0.5rem;
+      }
+
+      h2 {
+        font-size: 2rem;
+      }
+
+      input {
+        font-family: inherit;
+        font-size: 1rem;
+      }
+
+      input[type="text"] {
+        display: block;
+        width: auto;
+        padding: 0.75rem 0.75rem;
+        font-size: 3rem;
+        line-height: 1.25;
+        border: none;
+        background-color: black;
+        color: white;
+      }
+
+      input[type="button"] {
+        width: 80%;
+        font-size: 2rem;
+        color: #fff;
+        cursor: pointer;
+        border: 1px solid #007bff;
+        background-color: #007bff;
+        margin-top: 1.5rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: 9999px;
+      }
+
+      .grid {
+        height: 100%;
+        display: flex;
+        align-items: center;
+      }
+
+      #buzz-container {
+        display: flex;
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 0;
+        flex: 1 1 0;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #buzz-container .grid-cell {
+        display: flex;
+        width: 100%;
+        height: 100%;
+        min-width: 0;
+        min-height: 0;
+        flex: none;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+      }
+
+      #game-screen {
+        display: flex;
+        box-sizing: border-box;
+        height: 100%;
+        min-height: 0;
+        flex-direction: column;
+        align-items: center;
+        gap: 2rem;
+        padding: max(0.75rem, env(safe-area-inset-top))
+          max(0.75rem, env(safe-area-inset-right))
+          max(0.75rem, env(safe-area-inset-bottom))
+          max(0.75rem, env(safe-area-inset-left));
+      }
+
+      .grid-cell {
+        flex: 1;
+      }
+
+      #user-avatar-container {
+        display: flex;
+        width: 100%;
+        box-sizing: border-box;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: stretch;
+        gap: 0rem;
+        border: 2px solid #007bff;
+        border-radius: 5rem;
+      }
+
+      #user-name {
+        box-sizing: border-box;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+        flex: 1 1 auto;
+        border: none;
+        outline: none;
+        border-radius: 9999px;
+      }
+
+      #user-avatar {
+        width: 7rem;
+        height: 7rem;
+        flex: 0 0 7rem;
+        object-fit: cover;
+        margin: -0.75rem;
+      }
+
+      #answer-choices {
+        --choice-gap: clamp(0.5rem, 3vw, 1rem);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: min(100%, 32rem);
+        margin-inline: auto;
+        max-height: 100%;
+        gap: var(--choice-gap);
+      }
+
+      .answer-choice {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        flex: 0 0 calc((100% - var(--choice-gap) - var(--choice-gap) - var(--choice-gap)) / 4);
+        min-width: 0;
+        border: 0;
+        border-radius: 1.25rem;
+        background: #ffdc2e;
+        color: #171717;
+        box-shadow: 0 0.4rem 1rem #a88600;
+        font: inherit;
+        font-size: clamp(2rem, 12vmin, 5rem);
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+
+      .answer-choice.text-answer {
+        aspect-ratio: auto;
+        min-height: 4rem;
+        padding: 0.75rem;
+        overflow-wrap: anywhere;
+        font-size: clamp(1rem, 3.5vw, 1.5rem);
+      }
+
+      .answer-choice:disabled { opacity: 0.55; cursor: not-allowed; }
+      .answer-choice:active:not(:disabled) { transform: translateY(0.25rem); }
+      .answer-choice.selected,
+      .answer-choice.selected:disabled {
+        background: #1684e8;
+        color: white;
+        box-shadow: 0 0.4rem 1rem #07579c;
+      }
+      .answer-choice.correct,
+      .answer-choice.correct:disabled {
+        background: forestgreen;
+        box-shadow: 0 0.4rem 1rem #145214;
+      }
+      .answer-choice.incorrect,
+      .answer-choice.incorrect:disabled {
+        background: #d92332;
+        box-shadow: 0 0.4rem 1rem #8d1420;
+      }
+
+      #choice-status {
+        min-height: 1.5em;
+        margin: 0;
+        font-size: clamp(1rem, 5vmin, 1.5rem);
+      }
+
+      .avatar-selection {
+        max-height: 285px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 0.75rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0;
+      }
+
+      .avatar-selection input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .avatar-selection .avatar {
+        width: 5rem;
+        height: 5rem;
+        object-fit: cover;
+        cursor: pointer;
+        margin: -0.75rem;
+      }
+
+      .avatar-selection input[type="radio"]:checked + .avatar {
+        background-color: #00ff22;
+        border-radius: 50%;
+      }
+
+      .avatar-selection .avatar:hover {
+        background-color: #007bff;
+        border-radius: 50%;
+      }
+
+      #answer-points {
+        position: static;
+        width: auto;
+        margin: 0;
+        font-size: clamp(2rem, 12vmin, 5rem);
+        line-height: 1.2;
+      }
+
+      #bye-button {
+        position: fixed;
+        z-index: 20;
+        right: max(0.75rem, env(safe-area-inset-right));
+        bottom: max(0.75rem, env(safe-area-inset-bottom));
+        padding: 0.6rem 1.1rem;
+        border: 0;
+        border-radius: 9999px;
+        background: #3995f9;
+        color: white;
+        font: inherit;
+        font-size: 1rem;
+        cursor: pointer;
+      }
+
+      #bye-button[hidden] {
+        display: none;
+      }
+
+      @media (max-width: 600px) {
+        #answer-choices {
+          --choice-gap: 0.5rem;
+          width: 100%;
+        }
+
+        .answer-choice {
+          border-radius: 0.75rem;
+          font-size: clamp(1.5rem, 9vw, 3rem);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="user-input" class="grid">
+      <div class="grid-cell">
+        <h2>Rejoindre le jeu</h2>
+        <div id="user-avatar-container">
+          <img id="user-avatar" src="" alt="Avatar" />
+          <input
+            type="text"
+            id="user-name"
+            placeholder="Nom"
+            title="Nom du joueur."
+            maxlength="32"
+            required
+          />
+        </div>
+        <div class="avatar-selection"></div>
+        <p id="join-error" role="alert"></p>
+        <input type="button" id="join" value="Jouer" />
+      </div>
+    </div>
+
+    <div id="game-screen" class="hide">
+      <div id="user-profile" aria-label="Profil du joueur" hidden>
+        <img id="profile-avatar" alt="" />
+        <span id="profile-name"></span>
+        <div id="user-score" aria-label="Score" aria-live="polite" hidden>
+          0
+        </div>
+      </div>
+      <div id="buzz-container">
+        <div class="grid-cell">
+          <p id="answer-points" class="hide" aria-live="polite"></p>
+          <p id="choice-status" aria-live="polite">Choisis une réponse</p>
+          <div id="answer-choices" aria-label="Réponses possibles"></div>
+        </div>
+      </div>
+    </div>
+    <button type="button" id="bye-button" hidden>bye</button>
+
+    <script type="text/javascript" src="/socket.io/socket.io.js"></script>
+    <script type="text/javascript">
+      const $ = (s) => document.querySelector(s);
+      const name = $("#user-name");
+      const answerChoices = $("#answer-choices");
+      const choiceStatus = $("#choice-status");
+      const answerPoints = $("#answer-points");
+      const scoreBadge = $("#user-score");
+      const byeButton = $("#bye-button");
+      const userStorageKey = "buzzer-user";
+      let buzzerActive = false;
+      let canChangeChoice = false;
+      let choiceSubmissionPending = false;
+      let currentChoices = [];
+      let selectedChoice = null;
+      let selectedAnswerResult = null;
+      let lastSubmittedChoice = null;
+      let userSessionId = null;
+      let socket;
+
+      const getSavedUser = () => {
+        try {
+          return JSON.parse(sessionStorage.getItem(userStorageKey)) || {};
+        } catch (error) {
+          return {};
+        }
+      };
+
+      const getHashName = () => {
+        const hashName = location.hash.substring(1);
+        try {
+          return decodeURIComponent(hashName);
+        } catch (error) {
+          return hashName;
+        }
+      };
+
+      const saveUser = () => {
+        try {
+          sessionStorage.setItem(
+            userStorageKey,
+            JSON.stringify({
+              name: name.value,
+              avatar: $('input[name="avatar"]:checked')?.value || "",
+              sessionId: userSessionId,
+            }),
+          );
+        } catch (error) {
+          console.warn("Unable to save user data", error);
+        }
+      };
+
+      byeButton.addEventListener("click", () => {
+        if (socket?.connected) socket.emit("user-leave");
+      });
+
+      const savedUser = getSavedUser();
+      userSessionId =
+        typeof savedUser.sessionId === "string" ? savedUser.sessionId : null;
+      name.value = getHashName() || savedUser.name || "";
+
+      fetch("/avatar")
+        .then((response) => response.json())
+        .then((files) => {
+          const savedAvatarIndex = files.indexOf(savedUser.avatar);
+          const checkedAvatar =
+            savedAvatarIndex === -1
+              ? Math.floor(Math.random() * files.length)
+              : savedAvatarIndex;
+
+          for (const [index, file] of files.entries()) {
+            const label = document.createElement("label");
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "avatar";
+            radio.value = file;
+            radio.checked = index === checkedAvatar;
+            const avatar = document.createElement("img");
+            avatar.src = file;
+            avatar.alt = "Avatar";
+            avatar.className = "avatar";
+            label.append(radio, avatar);
+            radio.addEventListener("click", (event) => {
+              $("#user-avatar").src = event.target.value;
+            });
+            $(".avatar-selection").appendChild(label);
+            if (index === checkedAvatar) {
+              $("#user-avatar").src = file;
+            }
+          }
+
+          if (
+            savedUser.sessionId &&
+            savedUser.name &&
+            files.includes(savedUser.avatar)
+          ) {
+            $("#join").click();
+          }
+        })
+        .catch((error) => {
+          console.error("Unable to load avatars", error);
+        });
+
+      $("#join").addEventListener("click", () => {
+        name.value = name.value.trim();
+        if (!name.value) {
+          name.reportValidity();
+          name.focus();
+          return;
+        }
+
+        socket = io(location.origin + "/user", {
+          transports: ["websocket"],
+          upgrade: false,
+          forceNew: true,
+        });
+
+        socket.on("error", (err) => {
+          console.error("WebSocket error", err);
+        });
+        socket.on("connect_error", (err) => {
+          console.error("Connection error", err);
+        });
+        socket.on("user-session", (sessionId) => {
+          if (typeof sessionId !== "string") return;
+          userSessionId = sessionId;
+          saveUser();
+        });
+        socket.on("connect", () => {
+          saveUser();
+          $("#user-input").classList.add("hide");
+          $("#game-screen").classList.remove("hide");
+          $("#profile-avatar").src =
+            $('input[name="avatar"]:checked')?.value || "";
+          $("#profile-name").textContent = name.value;
+          $("#user-profile").hidden = false;
+          byeButton.hidden = false;
+          document.title = "Quizzy - " + name.value;
+          location.hash = "#" + name.value; // set hash for reloads
+          socket.emit("user-connected", {
+            name: name.value,
+            avatar: $('input[name="avatar"]:checked')?.value || "",
+            sessionId: userSessionId,
+          });
+        });
+        socket.on("disconnect", () => {
+          console.warn("Disconnected from server");
+        });
+        socket.on("user-join-error", (message) => {
+          $("#join-error").textContent = message;
+          $("#user-input").classList.remove("hide");
+          $("#game-screen").classList.add("hide");
+          socket.disconnect();
+        });
+
+        socket.on("user-left", () => {
+          userSessionId = null;
+          saveUser();
+          byeButton.hidden = true;
+          $("#user-profile").hidden = true;
+          $("#game-screen").classList.add("hide");
+          $("#user-input").classList.remove("hide");
+          socket.disconnect();
+          socket = null;
+        });
+
+        socket.on("answer-settings-updated", (settings) => {
+          if (
+            ![1, 3, 5].includes(settings?.points) ||
+            typeof settings.aggressive !== "boolean"
+          )
+            return;
+          const sign = settings.aggressive ? "+/-" : "+";
+          const unit = settings.points === 1 ? "point" : "points";
+          answerPoints.textContent = `${sign}${settings.points} ${unit}`;
+          answerPoints.classList.remove("hide");
+        });
+
+        const renderChoices = (enabled) => {
+          answerChoices.replaceChildren(...currentChoices.map((choice) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "answer-choice";
+            if (choice.length > 2) button.classList.add("text-answer");
+            if (choice === selectedChoice) {
+              button.classList.add("selected");
+              if (selectedAnswerResult === "ok") button.classList.add("correct");
+              if (selectedAnswerResult === "ko") button.classList.add("incorrect");
+            }
+            button.textContent = selectedAnswerResult === "ok" && choice === selectedChoice
+              ? "👍"
+              : selectedAnswerResult === "ko" && choice === selectedChoice
+                ? "👎"
+                : choice;
+            const resultLabel = choice === selectedChoice && selectedAnswerResult
+              ? selectedAnswerResult === "ok" ? ", bonne réponse" : ", mauvaise réponse"
+              : "";
+            button.setAttribute("aria-label", `Réponse ${choice}${resultLabel}`);
+            button.disabled = !enabled;
+            button.addEventListener("click", () => {
+              if ((!buzzerActive && !canChangeChoice) || choiceSubmissionPending || !socket?.connected) return;
+              if (choice === selectedChoice) return;
+              const isChangingChoice = !buzzerActive;
+              const previousChoice = selectedChoice;
+              buzzerActive = false;
+              canChangeChoice = false;
+              choiceSubmissionPending = true;
+              selectedChoice = choice;
+              selectedAnswerResult = null;
+              choiceStatus.textContent = isChangingChoice
+                ? `Modification du choix ${choice}…`
+                : `Envoi de la réponse ${choice}…`;
+              renderChoices(false);
+              socket.emit("buzz", choice, (result) => {
+                choiceSubmissionPending = false;
+                if (!result?.accepted) {
+                  selectedChoice = typeof result?.choice === "string" ? result.choice : previousChoice;
+                  lastSubmittedChoice = selectedChoice;
+                  choiceStatus.textContent = "Le changement n’a pas été pris en compte";
+                  renderChoices(false);
+                  return;
+                }
+                selectedChoice = result.choice;
+                lastSubmittedChoice = result.choice;
+                canChangeChoice = result.canChange === true;
+                choiceStatus.textContent = isChangingChoice
+                  ? `Choix modifié : réponse ${result.choice}`
+                  : `Réponse ${result.choice} envoyée — tu peux encore changer une fois`;
+                renderChoices(canChangeChoice);
+              });
+            });
+            return button;
+          }));
+        };
+
+        socket.on("answer-options-updated", (options) => {
+          if (!Array.isArray(options) || options.length < 2 || options.some((value) => typeof value !== "string")) return;
+          currentChoices = options;
+          renderChoices(buzzerActive);
+        });
+
+        socket.on("user-buzz-state", (buzzState) => {
+          if (!buzzState || typeof buzzState.choice !== "string") return;
+          buzzerActive = false;
+          canChangeChoice = buzzState.canChange === true;
+          selectedAnswerResult = buzzState.answer === "ok" || buzzState.answer === "ko"
+            ? buzzState.answer
+            : null;
+          selectedChoice = buzzState.active === true || selectedAnswerResult
+            ? buzzState.choice
+            : null;
+          lastSubmittedChoice = selectedChoice;
+          if (buzzState.answer === "ok") {
+            choiceStatus.textContent = "Bonne réponse !";
+          } else if (buzzState.answer === "ko") {
+            choiceStatus.textContent = "Réponse incorrecte";
+          } else if (buzzState.active === true) {
+            choiceStatus.textContent = canChangeChoice
+              ? `Réponse ${buzzState.choice} envoyée — tu peux encore changer une fois`
+              : `Réponse ${buzzState.choice} envoyée`;
+          } else {
+            choiceStatus.textContent = "En attente de la prochaine question";
+          }
+          renderChoices(canChangeChoice);
+        });
+
+        socket.on("buzzer-activated", () => {
+          buzzerActive = true;
+          canChangeChoice = false;
+          selectedChoice = null;
+          selectedAnswerResult = null;
+          lastSubmittedChoice = null;
+          choiceStatus.textContent = "Choisis une réponse";
+          renderChoices(true);
+        });
+
+        socket.on("buzzer-deactivated", () => {
+          buzzerActive = false;
+          canChangeChoice = false;
+          selectedChoice = null;
+          selectedAnswerResult = null;
+          choiceStatus.textContent = "En attente de la prochaine question";
+          renderChoices(false);
+        });
+
+        socket.on("buzzer-locked", () => {
+          buzzerActive = false;
+          canChangeChoice = false;
+          choiceStatus.textContent = "La bonne réponse a déjà été donnée";
+          renderChoices(false);
+        });
+
+        socket.on("answer-undone", (answer) => {
+          buzzerActive = answer === null && socket.connected;
+          choiceStatus.textContent = answer === "ko" ? "Réponse incorrecte" : "Réponse annulée";
+          renderChoices(buzzerActive);
+        });
+
+        socket.on("answer", (answer) => {
+          if (answer !== "ok" && answer !== "ko") return;
+          selectedChoice = lastSubmittedChoice;
+          selectedAnswerResult = answer;
+          choiceStatus.textContent = answer === "ok" ? "Bonne réponse !" : "Réponse incorrecte";
+          renderChoices(false);
+        });
+
+        socket.on("score-updated", (score) => {
+          const numericScore = Number(score);
+          if (!Number.isFinite(numericScore)) return;
+          scoreBadge.textContent = String(Math.max(0, numericScore));
+          scoreBadge.hidden = false;
+        });
+
+        socket.on("event-restarted", () => {
+          location.reload(false);
+        });
+      });
+
+    </script>
+    <script src="/pwa.js"></script>
+  </body>
+</html>

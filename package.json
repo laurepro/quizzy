@@ -1,0 +1,16 @@
+{
+  "name": "quizzy",
+  "version": "1.0.0",
+  "description": "Simple buzzer for quizzes",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js"
+  },
+  "author": "Shatrughn Gupta",
+  "license": "MIT",
+  "dependencies": {
+    "hyparquet": "^1.33.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1"
+  }
+}

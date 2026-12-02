@@ -1,0 +1,12 @@
+# package directories
+node_modules
+.vscode
+package-lock.json
+.env
+.env.*
+!.env.example
+.codex
+.aws
+.agents
+.rsyncignore
+data

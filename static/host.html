@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Quizzy Host</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="manifest" href="/manifest-host.webmanifest">
+    <meta name="theme-color" content="#000000">
+    <style type="text/css">
+      html {
+        font-size: clamp(14px, 2vh, 22px);
+      }
+
+      body {
+        width: 90%;
+        max-width: 800px;
+        height: 100vh;
+        height: 100dvh;
+        margin: 0 auto;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+        font-family: sans-serif;
+        background-color: black;
+        color: white;
+      }
+
+      #host-panel {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      h1, h2 {
+        text-align: center;
+        text-transform: capitalize;
+        margin: clamp(0.25rem, 0.8vh, 0.65rem) 0;
+      }
+
+      h1 { font-size: clamp(1.35rem, 3vh, 2rem); }
+      h2 { font-size: clamp(1.05rem, 2.2vh, 1.5rem); }
+
+      h1 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 1rem;
+      }
+
+      #mode-toggle {
+        min-width: 9rem;
+        max-width: 45vw;
+        padding: 0.4rem 0.6rem;
+        border-radius: 9999px;
+        color: white;
+        background: #292929;
+        font-size: 1rem;
+        font-weight: bold;
+      }
+
+      #auto-panel {
+        max-width: 36rem;
+        margin: 0 auto 1rem;
+      }
+
+      #validate-auto-answer {
+        width: 100%;
+        border-radius: 0.5rem;
+        margin-top: 0.5rem;
+        font-size: 1.5rem;
+      }
+
+      #auto-question-status {
+        min-height: 1.5em;
+        text-align: center;
+        font-size: 1.5rem;
+      }
+
+      #auto-question-card {
+        padding: 0.75rem;
+        border-radius: 0.75rem;
+        background: #222;
+      }
+
+      #auto-question-text {
+        font-size: 1.2rem;
+        font-weight: bold;
+      }
+
+      #auto-answer-list {
+        padding: 0;
+        list-style: none;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      ol {
+        font-size: 1.2rem;
+        padding: 0;
+        margin: 0;
+        list-style-position: inside;
+      }
+
+      input, button {
+        padding: 0.5rem 0;
+        font-size: 1rem;
+        line-height: 1.25;
+        box-sizing: border-box;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+      }
+
+      input[type=button], button {
+        color: white;
+        cursor: pointer;
+        background-color: #3995f9;
+      }
+
+      input[type=button]:hover, input[type=button]:focus,
+      button:hover, button:focus {
+        background-color: #4cb0f9;
+      }
+
+      #pass-input input {
+        width: 100%;
+        margin-bottom: 15px;
+      }
+
+      .disabled {
+        opacity: 0.5 !important;
+        pointer-events: none !important;
+      }
+      .active {
+        color: forestgreen;
+      }
+      .inactive {
+        color: red;
+      }
+
+      #clock-container {
+        line-height: 1.8;
+        font-size: 1.3rem;
+        text-align: center;
+        border: 1px solid rgba(0, 0, 0, 0.25);
+        box-sizing: border-box;
+      }
+
+      .rounded {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: clamp(0.5rem, 1.5vh, 1rem);
+      }
+
+      .rounded button {
+        width: min(10rem, 18vh);
+        height: min(10rem, 18vh);
+        padding: 1rem;
+        border-radius: 50%;
+      }
+
+      .buzzer-control {
+        font-size: 1.7rem;
+      }
+
+      #activate-buzzer.auto-next-button {
+        font-size: clamp(1rem, 2.2vh, 1.35rem);
+      }
+
+      #correct-answer-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(4rem, 1fr));
+        gap: 0.5rem;
+        max-width: 100%;
+        margin: 0 auto 1rem;
+      }
+
+      .correct-answer-option {
+        min-height: 4rem;
+        border-radius: 0.75rem;
+        font-size: 1.75rem;
+        font-weight: bold;
+      }
+
+      .correct-answer-option:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+
+      .answer-settings {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.5rem;
+        max-width: 36rem;
+        margin: 0 auto clamp(0.25rem, 1vh, 0.75rem);
+        padding: 0;
+        border: 0;
+      }
+
+      #answer-count-setting {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin: 0 auto clamp(0.25rem, 1vh, 0.75rem);
+        font-size: 1rem;
+      }
+
+      #answer-count {
+        min-width: 5rem;
+        border-radius: 0.5rem;
+        font-size: 2rem;
+      }
+
+      .answer-setting {
+        position: relative;
+        margin: 0;
+        cursor: pointer;
+      }
+
+      .answer-setting input {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+      }
+
+      .answer-setting span {
+        display: flex;
+        min-height: clamp(2.25rem, 5.5vh, 3rem);
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        padding: 0.5rem 0.25rem;
+        border: 2px solid #555;
+        border-radius: 9999px;
+        background: #292929;
+        font-size: clamp(0.8rem, 1.8vh, 1rem);
+        line-height: 1.1;
+      }
+
+      .answer-setting input:checked + span {
+        border-color: white;
+        background: #3995f9;
+      }
+
+      .answer-setting input:focus-visible + span {
+        outline: 3px solid #ffdc00;
+        outline-offset: 2px;
+      }
+
+      .answer-settings:disabled .answer-setting {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+
+      #aggressive-mode:checked + span {
+        background: #c62828;
+      }
+
+      #activate-buzzer {
+        background-color: forestgreen;
+      }
+
+      #deactivate-buzzer {
+        background-color: red;
+      }
+
+      #reset-container {
+        text-align: center;
+        margin-top: auto;
+        padding: clamp(0.5rem, 1.5vh, 1rem) 0;
+      }
+
+      #reset-container input {
+        width: 80%;
+        border-radius: 9999px;
+        min-height: clamp(2.5rem, 6vh, 3.5rem);
+      }
+
+      @media (max-width: 600px) {
+        body {
+          width: 94%;
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .rounded {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: clamp(0.5rem, 1.5vh, 0.75rem);
+        }
+
+        .rounded button {
+          width: 100%;
+          max-width: min(10rem, 18vh);
+          height: auto;
+          aspect-ratio: 1;
+          justify-self: center;
+          padding: 0.5rem;
+        }
+
+        .buzzer-control {
+          font-size: clamp(1rem, 2.5vh, 1.5rem);
+        }
+
+        #reset-container input {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Quizzy <select id="mode-toggle" aria-label="Mode de questionnaire">
+      <option value="manual">Manuel</option>
+    </select></h1>
+    <div id="host-panel">
+      <h2 id="buzzer-state">Jeu Pr&ecirc;t</h2>
+      <div class="rounded">
+        <button type="button" class="buzzer-control" id="activate-buzzer">Activer<br>Buzzer</button>
+        <button type="button" class="buzzer-control" id="deactivate-buzzer">D&eacute;sactiver<br>Buzzer</button>
+      </div>
+      <section id="manual-settings">
+        <h2>Points &agrave; attribuer</h2>
+        <fieldset id="answer-settings" class="answer-settings" aria-label="Réglages des points">
+          <label class="answer-setting">
+            <input type="radio" name="answer-points" value="1" checked>
+            <span>1</span>
+          </label>
+          <label class="answer-setting">
+            <input type="radio" name="answer-points" value="3">
+            <span>3</span>
+          </label>
+          <label class="answer-setting">
+            <input type="radio" name="answer-points" value="5">
+            <span>5</span>
+          </label>
+          <label class="answer-setting">
+            <input type="checkbox" id="aggressive-mode">
+            <span>Agressive</span>
+          </label>
+        </fieldset>
+        <h2>Nombre de choix pour la prochaine question</h2>
+        <label id="answer-count-setting" for="answer-count">
+          <select id="answer-count" aria-label="Nombre de choix de réponse">
+            <option value="2">2</option><option value="3">3</option>
+            <option value="4" selected>4</option><option value="5">5</option>
+            <option value="6">6</option><option value="7">7</option>
+            <option value="8">8</option><option value="9">9</option>
+            <option value="10">10</option>
+          </select>
+        </label>
+        <h2 id="answer-state">Valider la bonne r&eacute;ponse</h2>
+        <div id="correct-answer-options" aria-label="Choisir la bonne réponse"></div>
+      </section>
+      <section id="auto-panel" hidden>
+        <p id="auto-question-status" aria-live="polite"></p>
+        <div id="auto-question-card" hidden>
+          <p id="auto-question-text"></p>
+          <ol id="auto-answer-list"></ol>
+          <div id="auto-answer-result" hidden>
+            <p><strong>Réponse à trouver :</strong> <span id="auto-correct-answer"></span></p>
+            <p><strong>Explication :</strong> <span id="auto-explanation"></span></p>
+          </div>
+        </div>
+        <button type="button" id="validate-auto-answer" disabled>Valider les réponses</button>
+      </section>
+      <div id="reset-container">
+        <input type="button" class="buzzer-control" id="restart-event" value="Red&eacute;marrer le Jeu">
+      </div>
+    </div>
+    <script type="text/javascript" src="/socket.io/socket.io.js"></script>
+    <script type="text/javascript">
+      const $ = s => document.querySelector(s)
+      const $$ = s => document.querySelectorAll(s)
+      const socket = io(location.origin + '/host', {
+        transports: ['websocket'],
+        upgrade: false,
+        forceNew: true
+      })
+      const answerSettingsControls = $('#answer-settings')
+      const answerCount = $('#answer-count')
+      const correctAnswerOptions = $('#correct-answer-options')
+      const modeToggle = $('#mode-toggle')
+      const manualSettings = $('#manual-settings')
+      const autoPanel = $('#auto-panel')
+      const activateBuzzerButton = $('#activate-buzzer')
+      const autoQuestionStatus = $('#auto-question-status')
+      const autoQuestionCard = $('#auto-question-card')
+      const autoValidateButton = $('#validate-auto-answer')
+      const autoAnswerList = $('#auto-answer-list')
+      const autoAnswerResult = $('#auto-answer-result')
+      const autoCorrectAnswer = $('#auto-correct-answer')
+      const autoExplanation = $('#auto-explanation')
+      let answerOptions = []
+      let questionActive = false
+      let pendingAnswers = 0
+      let totalPlayers = 0
+      let gameMode = 'manual'
+      let selectedGameMode = 'manual'
+      let autoQuestionLoaded = false
+
+      const renderAutoValidation = () => {
+        autoValidateButton.hidden = gameMode !== 'auto' || !autoQuestionLoaded
+        autoValidateButton.disabled = gameMode !== 'auto' || !autoQuestionLoaded ||
+          !questionActive || totalPlayers === 0 || pendingAnswers < totalPlayers
+      }
+
+      const showAutoAnswerChoices = (choices) => {
+        autoAnswerResult.hidden = true
+        autoAnswerList.hidden = false
+        autoAnswerList.replaceChildren(...choices.map(({ choice, answer }) => {
+          const item = document.createElement('li')
+          item.textContent = `${choice}. ${answer}`
+          return item
+        }))
+      }
+
+      const showAutoAnswerResult = ({ answer, explanation }) => {
+        if (typeof answer !== 'string') return
+        autoCorrectAnswer.textContent = answer
+        autoExplanation.textContent = typeof explanation === 'string' && explanation.trim()
+          ? explanation
+          : 'Aucune explication fournie.'
+        autoAnswerList.hidden = true
+        autoAnswerResult.hidden = false
+      }
+
+      const renderMode = () => {
+        const isAuto = gameMode === 'auto'
+        modeToggle.value = selectedGameMode
+        modeToggle.disabled = questionActive
+        manualSettings.hidden = isAuto
+        autoPanel.hidden = !isAuto
+        activateBuzzerButton.hidden = false
+        activateBuzzerButton.innerHTML = isAuto ? 'Question suivante<br>Activer buzzer' : 'Activer<br>Buzzer'
+        activateBuzzerButton.classList.toggle('auto-next-button', isAuto)
+        activateBuzzerButton.disabled = isAuto && questionActive
+        renderAutoValidation()
+      }
+
+      const loadAutoQuestion = () => {
+        if (!socket.connected || questionActive) return
+        autoQuestionLoaded = false
+        autoValidateButton.hidden = true
+        autoQuestionCard.hidden = true
+        autoQuestionStatus.textContent = 'Chargement d’une question aléatoire…'
+        activateBuzzerButton.disabled = true
+        renderAutoValidation()
+        socket.emit('load-auto-question')
+      }
+
+      const renderCorrectAnswerOptions = () => {
+        correctAnswerOptions.replaceChildren(...answerOptions.map((choice) => {
+          const button = document.createElement('button')
+          button.type = 'button'
+          button.className = 'correct-answer-option'
+          button.textContent = choice
+          button.disabled = !questionActive || totalPlayers === 0 || pendingAnswers < totalPlayers
+          button.addEventListener('click', () => {
+            if (button.disabled || !socket.connected) return
+            correctAnswerOptions.querySelectorAll('button').forEach((option) => { option.disabled = true })
+            socket.emit('validate-answer-choice', choice)
+          })
+          return button
+        }))
+      }
+
+      answerCount.addEventListener('change', () => {
+        if (socket.connected) socket.emit('set-answer-count', Number(answerCount.value))
+      })
+
+      modeToggle.addEventListener('change', () => {
+        if (!socket.connected || questionActive) {
+          modeToggle.value = selectedGameMode
+          return
+        }
+        socket.emit('set-game-mode', modeToggle.value)
+      })
+
+      autoValidateButton.addEventListener('click', () => {
+        if (!autoValidateButton.disabled && socket.connected) {
+          autoValidateButton.disabled = true
+          socket.emit('validate-auto-answer')
+        }
+      })
+
+      $$('.buzzer-control').forEach((el) => el.addEventListener('click', () => {
+        if (!socket.connected) return
+        if (el.id === 'activate-buzzer' && gameMode === 'auto') {
+          loadAutoQuestion()
+        } else {
+          socket.emit(el.id, true)
+        }
+      }))
+      $$('input[name="answer-points"]').forEach((input) => input.addEventListener('change', () => {
+        if (input.checked && socket.connected && !answerSettingsControls.disabled) {
+          socket.emit('set-answer-points', Number(input.value))
+        }
+      }))
+      $('#aggressive-mode').addEventListener('change', (event) => {
+        if (socket.connected && !answerSettingsControls.disabled) {
+          socket.emit('set-aggressive-mode', event.target.checked)
+        }
+      })
+
+      const buzzerState = $('#buzzer-state')
+      const updateState = (state) => {
+        const visual = { active: 'Activés', inactive: 'Désactivés' }
+        buzzerState.textContent = 'Buzzers ' + visual[state]
+        buzzerState.classList.add(state)
+        buzzerState.classList.remove(state === 'active' ? 'inactive' : 'active')
+      }
+
+      socket.on('current-state', (state) => {
+        updateState(state.active ? 'active' : 'inactive')
+        questionActive = state.active === true
+        if (state.gameMode === 'auto' && typeof state.autoSource === 'string') {
+          selectedGameMode = state.autoSource
+        }
+        totalPlayers = state.users.length
+        pendingAnswers = state.buzzes.filter(({ answer }) => answer === null).length
+        answerCount.disabled = state.active === true
+        if (state.gameMode === 'auto' && state.autoQuestion) {
+          $('#auto-question-text').textContent = state.autoQuestion.question
+          showAutoAnswerChoices(state.autoQuestion.choices)
+          autoQuestionCard.hidden = false
+          autoQuestionStatus.textContent = `${state.autoQuestion.category} · ${state.autoQuestion.difficulty} · ${state.autoQuestion.points} point${state.autoQuestion.points === 1 ? '' : 's'}`
+          autoQuestionLoaded = true
+        }
+        renderCorrectAnswerOptions()
+        renderMode()
+        renderAutoValidation()
+      })
+      socket.on('answer-settings-updated', (settings) => {
+        const selectedPoints = $('input[name="answer-points"][value="' + settings.points + '"]')
+        if (selectedPoints) selectedPoints.checked = true
+        $('#aggressive-mode').checked = settings.aggressive === true
+        answerSettingsControls.disabled = settings.locked === true
+      })
+      socket.on('answer-options-updated', (options) => {
+        if (!Array.isArray(options) || options.length < 2) return
+        answerOptions = options
+        const matchingCount = [...answerCount.options].find((option) => Number(option.value) === options.length)
+        if (matchingCount) answerCount.value = matchingCount.value
+        renderCorrectAnswerOptions()
+      })
+      socket.on('game-mode-options', (options) => {
+        if (!Array.isArray(options)) return
+        modeToggle.replaceChildren(...options.map(({ value, label, disabled }) => {
+          const option = document.createElement('option')
+          option.value = value
+          option.textContent = label
+          option.disabled = disabled === true
+          return option
+        }))
+        modeToggle.value = selectedGameMode
+      })
+      socket.on('auto-question-cleared', () => {
+        autoQuestionLoaded = false
+        autoQuestionCard.hidden = true
+        autoValidateButton.hidden = true
+        autoQuestionStatus.textContent = ''
+        renderAutoValidation()
+      })
+      socket.on('game-mode-updated', (selection) => {
+        if (selection === 'manual') {
+          gameMode = 'manual'
+          selectedGameMode = 'manual'
+          autoQuestionLoaded = false
+          autoQuestionCard.hidden = true
+          autoValidateButton.hidden = true
+          autoQuestionStatus.textContent = ''
+        } else if ([...modeToggle.options].some((option) => option.value === selection)) {
+          gameMode = 'auto'
+          selectedGameMode = selection
+        } else {
+          return
+        }
+        renderMode()
+      })
+      socket.on('auto-question-ready', ({ question, choices, category, difficulty, points }) => {
+        if (typeof question !== 'string' || !Array.isArray(choices)) return
+        $('#auto-question-text').textContent = question
+        showAutoAnswerChoices(choices)
+        autoQuestionCard.hidden = false
+        autoQuestionStatus.textContent = `${category} · ${difficulty} · ${points} point${points === 1 ? '' : 's'}`
+        autoQuestionLoaded = true
+        renderAutoValidation()
+      })
+      socket.on('auto-question-error', (message) => {
+        autoQuestionLoaded = false
+        autoQuestionCard.hidden = true
+        autoValidateButton.hidden = true
+        autoQuestionStatus.textContent = message || 'Impossible de charger la question.'
+        activateBuzzerButton.disabled = false
+        renderAutoValidation()
+      })
+      socket.on('buzzer-activated', () => {
+        answerCount.disabled = true
+        questionActive = true
+        pendingAnswers = 0
+        updateState('active')
+        renderCorrectAnswerOptions()
+        renderMode()
+        renderAutoValidation()
+      })
+      socket.on('buzzer-deactivated', () => {
+        answerCount.disabled = false
+        questionActive = false
+        updateState('inactive')
+        renderCorrectAnswerOptions()
+        renderMode()
+        renderAutoValidation()
+      })
+      socket.on('event-restarted', () => {
+        answerCount.disabled = false
+        questionActive = false
+        totalPlayers = 0
+        pendingAnswers = 0
+        buzzerState.textContent = 'Jeu Prêt'
+        buzzerState.classList.remove('active', 'inactive')
+        renderCorrectAnswerOptions()
+        autoQuestionLoaded = false
+        autoQuestionCard.hidden = true
+        autoValidateButton.hidden = true
+        autoQuestionStatus.textContent = ''
+        renderMode()
+        renderAutoValidation()
+      })
+      socket.on('user-buzzed', () => {
+        pendingAnswers += 1
+        renderCorrectAnswerOptions()
+        renderAutoValidation()
+      })
+      socket.on('answer-validation-complete', ({ correctChoice, correctCount, answer, explanation }) => {
+        buzzerState.textContent = `Réponse ${correctChoice} validée — ${correctCount} bonne(s) réponse(s)`
+        showAutoAnswerResult({ answer, explanation })
+        questionActive = false
+        pendingAnswers = 0
+        renderCorrectAnswerOptions()
+        renderMode()
+        renderAutoValidation()
+      })
+
+      socket.on('auto-question-result', showAutoAnswerResult)
+
+      renderMode()
+
+    </script>
+    <script src="/pwa.js"></script>
+  </body>
+</html>

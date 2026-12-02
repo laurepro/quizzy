@@ -1,0 +1,637 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Quizzy Board</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=0.5, maximum-scale=0.5, user-scalable=no"
+    />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="manifest" href="/manifest-board.webmanifest" />
+    <meta name="theme-color" content="#000000" />
+    <style type="text/css">
+      @font-face {
+        font-family: "Komika text";
+        font-style: normal;
+        src:
+          local("Komika Text"),
+          local("Komika text"),
+          url("KOMTXT__.ttf") format("truetype");
+      }
+
+      body {
+        font-family: sans-serif;
+        text-align: center;
+        color: white;
+        background-color: black;
+        font-family: "Komika text", sans-serif;
+      }
+
+      .container {
+        display: flex;
+        align-items: flex-start;
+        gap: 5rem;
+        width: 100%;
+      }
+
+      .container .gamearea {
+        flex: 1 1 0;
+        min-width: 0;
+        min-height: 100vh;
+        position: relative;
+      }
+
+      .container .userlist:not(.hide) {
+        flex: 0 0 30%;
+        min-width: 0;
+      }
+
+      .hide {
+        display: none !important;
+      }
+      .active {
+        color: forestgreen;
+      }
+      .inactive {
+        color: red;
+      }
+
+      #buzzer-state {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 10vw;
+        margin: 0;
+        text-align: center;
+      }
+
+      #buzzer-state.ready {
+        position: fixed;
+        top: auto;
+        bottom: calc(1rem + min(15vmin, 200px));
+        left: 50%;
+        transform: translate(-50%, 50%);
+        font-size: clamp(2rem, 5vw, 4rem);
+        white-space: nowrap;
+      }
+
+      #answer-points {
+        margin: 0.25rem 0 1rem;
+        font-size: clamp(3rem, 10vw, 7rem);
+        position: absolute;
+        top: 10%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      #answer-points.auto-meta {
+        top: 2%;
+        font-size: clamp(1.5rem, 3vw, 3rem);
+        text-transform: capitalize;
+      }
+
+      #clock-container {
+        font-size: 31vw;
+      }
+
+      .buzzlist {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+
+      .buzzlist h1 {
+        order: 0;
+        flex: 0 0 auto;
+        box-sizing: border-box;
+        display: grid;
+        grid-template-columns: max-content minmax(0, max-content) max-content;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        margin: 1.5rem 1.5rem 1.5rem auto;
+        padding: 0 1.5rem;
+        font-size: clamp(1rem, 2vw, 2.5rem);
+      }
+
+      #board-question-points {
+        text-align: right;
+      }
+
+      .buzzlist h1 span {
+        min-width: 0;
+      }
+
+      #buzz-list {
+        order: 1;
+        margin: 0;
+        padding: 0;
+        font-size: 7vw;
+        list-style-position: inside;
+      }
+
+      #buzz-list li {
+        background-color: rgb(0, 122, 187);
+        border-radius: 9999px;
+        display: flex;
+        align-items: center;
+        box-sizing: border-box;
+        width: calc(100% - 3rem);
+        height: 8vw;
+        margin: 1.5rem;
+        padding: 0;
+        line-height: 1.25;
+      }
+
+      #buzz-list li.pending {
+        font-size: 5.6vw;
+      }
+
+      #buzz-list li.pending:before {
+        font-size: 5.6vw;
+      }
+
+      #buzz-list li.ok {
+        background-color: forestgreen;
+      }
+
+      #buzz-list li.ko {
+        background-color: red;
+      }
+
+      #buzz-list li.ok:before {
+        content: "\1F44D";
+        font-size: 5.6vw;
+        margin-left: 0.5rem;
+        order: 1;
+      }
+
+      #buzz-list li.ko:before {
+        content: "\1F44E";
+        font-size: 5.6vw;
+        margin-left: 0.5rem;
+        order: 1;
+      }
+
+      #buzz-list img {
+        flex: 0 0 8vw;
+        width: 8vw;
+        height: 8vw;
+        border-radius: 50%;
+        margin-right: 1vw;
+        background-color: white;
+      }
+
+      #buzz-list li.pending img {
+        flex-basis: 8vw;
+        width: 8vw;
+        height: 8vw;
+      }
+
+      #buzz-list .buzz-choice {
+        order: 2;
+        flex: 0 0 8vw;
+        width: 8vw;
+        height: 8vw;
+        box-sizing: border-box;
+        margin: 0;
+        border-radius: 50%;
+        background: yellow;
+        color: black;
+        font-size: 6.4vw;
+        line-height: 8vw;
+        text-align: center;
+      }
+
+      #buzz-list li.pending .buzz-choice {
+        flex-basis: 8vw;
+        width: 8vw;
+        height: 8vw;
+        font-size: 6.4vw;
+        line-height: 8vw;
+      }
+
+      .userlist li {
+        font-size: 3vw;
+        list-style: none;
+        background-color: #3995f9;
+        border-radius: 9999px;
+        display: flex;
+        width: 100%;
+        margin: 1.5rem 0;
+        padding: 0.5rem 0.5rem 0.5rem 0;
+        line-height: 1.25;
+      }
+
+      .userlist img {
+        width: 5vw;
+        height: 5vw;
+        border-radius: 50%;
+        margin: -0.5rem;
+        margin: -0.5rem;
+        margin-right: 1vw;
+        background-color: white;
+      }
+
+      .userlist label {
+        margin-left: auto;
+        background-color: orangered;
+        color: white;
+        border-radius: 50%;
+        display: block;
+        width: 5vw;
+        height: 5vw;
+        margin-right: -0.5rem;
+        margin-top: -0.5rem;
+        margin-bottom: -0.5rem;
+        line-height: 1.6;
+        text-align: center;
+      }
+
+      #connection-qrcode {
+        display: block;
+        width: min(30vmin, 400px);
+        height: auto;
+        margin: 1rem auto;
+        background: white;
+      }
+
+      #qrcode-user-container {
+        position: absolute;
+        bottom: 0;
+        right: 10px;
+        font-size: 3vmin;
+      }
+
+      #qrcode-host-container {
+        position: absolute;
+        bottom: 0;
+        left: 10px;
+        font-size: 3vmin;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="userlist hide">
+        <h1>Scores</h1>
+        <ol id="user-list"></ol>
+      </div>
+      <div class="gamearea">
+        <div class="buzzlist hide">
+          <h1 id="board-question-header" aria-live="polite">
+            <span id="board-question-category"></span>
+            <span id="board-question-answer"></span>
+            <span id="board-question-points"></span>
+          </h1>
+          <ol id="buzz-list"></ol>
+        </div>
+
+        <h1 id="buzzer-state" class="ready">Jeu Pr&ecirc;t</h1>
+        <p id="answer-points" class="hide" aria-live="polite"></p>
+        <audio id="buzzer-audio" src="/sound/buzzer.mp3" preload="auto"></audio>
+        <audio id="start-audio" src="/sound/start.mp3" preload="auto"></audio>
+        <audio id="answer-audio" preload="auto"></audio>
+      </div>
+    </div>
+    <div id="qrcode-user-container">
+      <p>Scanner le QR code<br />pour rejoindre la partie</p>
+      <img
+        id="connection-qrcode"
+        src="/qrcode?user"
+        alt="QR code de connexion"
+      />
+    </div>
+    <div id="qrcode-host-container">
+      <p>Scanner le QR code<br />pour contr&ocirc;ler la partie</p>
+      <img
+        id="connection-qrcode"
+        src="/qrcode?host"
+        alt="QR code de contr&ocirc;le"
+      />
+    </div>
+    <script type="text/javascript" src="/socket.io/socket.io.js"></script>
+    <script type="text/javascript">
+      const $ = (s) => document.querySelector(s);
+      const show = (elem) => elem.classList.remove("hide");
+      const hide = (elem) => elem.classList.add("hide");
+
+      const buzzerState = $("#buzzer-state");
+      const answerPoints = $("#answer-points");
+      const buzzerAudio = $("#buzzer-audio");
+      const startAudio = $("#start-audio");
+      const answerAudio = $("#answer-audio");
+      const buzzlistAnswerPoints = $("#board-question-points");
+      const buzzlistTitle = $("#board-question-answer");
+      const boardQuestionAnswer = buzzlistTitle;
+      const boardQuestionCategory = $("#board-question-category");
+      const boardQuestionPoints = buzzlistAnswerPoints;
+      const buzzList = $("#buzz-list");
+      const buzzListContainer = buzzList.parentNode;
+      const toggleStates = { active: "inactive", inactive: "active" };
+      const qrCodeUserContainer = $("#qrcode-user-container");
+      const qrCodeHostContainer = $("#qrcode-host-container");
+      const userList = $("#user-list");
+      const userListContainer = userList.parentNode;
+      const userListStorageKey = "buzzer-user-list";
+      let answerSettings = { points: 1, aggressive: false };
+      let autoQuestionMeta = null;
+
+      const playSound = (audio, src) => {
+        if (src) audio.src = src;
+        audio.currentTime = 0;
+        const playback = audio.play();
+        if (playback?.catch)
+          playback.catch((error) => {
+            console.warn("Unable to play sound", error);
+          });
+      };
+
+      const getSavedUserList = () => {
+        try {
+          return JSON.parse(sessionStorage.getItem(userListStorageKey)) || {};
+        } catch (error) {
+          return {};
+        }
+      };
+
+      const saveUserList = () => {
+        try {
+          sessionStorage.setItem(userListStorageKey, JSON.stringify(user_list));
+        } catch (error) {
+          console.warn("Unable to save user data", error);
+        }
+      };
+
+      const updateState = (state) => {
+        const visual = {
+          active: "Activés",
+          inactive: "Désactivés",
+        };
+        buzzerState.textContent = "Buzzers " + visual[state];
+        buzzerState.classList.remove("ready");
+        buzzerState.classList.add(state);
+        buzzerState.classList.remove(toggleStates[state], "hide");
+        updateAnswerPoints();
+      };
+
+      const updateAnswerPoints = () => {
+        if (autoQuestionMeta) {
+          const unit = autoQuestionMeta.points === 1 ? "point" : "points";
+          const category = `${autoQuestionMeta.category} · ${autoQuestionMeta.difficulty}`;
+          const points = `+${autoQuestionMeta.points} ${unit}`;
+          boardQuestionCategory.textContent = category;
+          boardQuestionPoints.textContent = points;
+          show(buzzListContainer);
+          answerPoints.classList.add("auto-meta");
+          hide(answerPoints);
+          return;
+        }
+        boardQuestionCategory.textContent = "";
+        boardQuestionPoints.textContent = "";
+        answerPoints.classList.remove("auto-meta");
+        const sign = answerSettings.aggressive ? "+/-" : "+";
+        const unit = answerSettings.points === 1 ? " point" : " points";
+        answerPoints.textContent = `${sign}${answerSettings.points}${unit}`;
+        buzzlistAnswerPoints.textContent = answerPoints.textContent;
+        if (
+          buzzerState.classList.contains("active") &&
+          !buzzerState.classList.contains("hide")
+        ) {
+          show(answerPoints);
+        } else {
+          hide(answerPoints);
+        }
+      };
+
+      const showUserList = () => {
+        userList.innerHTML = "";
+        [...user_list]
+          .sort(
+            (userA, userB) =>
+              (Number(userB.score) || 0) - (Number(userA.score) || 0),
+          )
+          .forEach((user) => {
+            const item = document.createElement("li");
+            const avatar = document.createElement("img");
+            avatar.src = user.avatar;
+            avatar.alt = user.name;
+            const score = document.createElement("label");
+            score.textContent = String(Number(user.score) || 0);
+            item.append(
+              avatar,
+              document.createTextNode(` ${user.name}`),
+              score,
+            );
+            userList.appendChild(item);
+          });
+        show(userListContainer);
+      };
+
+      const findUserByName = (name) =>
+        user_list.find((user) => user.name === name);
+
+      const renderBuzz = (buzz) => {
+        const buzzerUser = findUserByName(buzz.name) || {
+          name: buzz.name,
+          avatar: "",
+        };
+        const buzzElement = document.createElement("li");
+        buzzElement.classList.add(buzz.answer || "pending");
+        const avatar = document.createElement("img");
+        avatar.src = buzzerUser.avatar;
+        avatar.alt = buzzerUser.name;
+        const name = document.createElement("span");
+        name.textContent = ` ${buzzerUser.name}`;
+        name.style.flex = "1";
+        const choice = document.createElement("span");
+        choice.className = "buzz-choice";
+        const isValidated = buzz.answer === "ok" || buzz.answer === "ko";
+        choice.textContent =
+          isValidated && typeof buzz.choice === "string" ? buzz.choice : "?";
+        choice.setAttribute(
+          "aria-label",
+          isValidated && typeof buzz.choice === "string"
+            ? `Réponse ${buzz.choice}`
+            : "Réponse masquée avant validation",
+        );
+        buzzElement.append(avatar, name, choice);
+        buzzList.appendChild(buzzElement);
+      };
+
+      const socket = io(location.origin + "/board", {
+        transports: ["websocket"],
+        upgrade: false,
+        forceNew: true,
+      });
+
+      socket.on("error", (err) => {
+        console.error("WebSocket error", err);
+      });
+      socket.on("connect_error", (err) => {
+        console.error("Connection error", err);
+      });
+      socket.on("connect", () => {
+        console.log("Connected to server");
+        // socket.emit('board-connected')
+      });
+      socket.on("disconnect", () => {
+        console.warn("Disconnected from server");
+      });
+
+      socket.on("answer-settings-updated", (settings) => {
+        if (
+          ![1, 3, 5].includes(settings?.points) ||
+          typeof settings.aggressive !== "boolean"
+        )
+          return;
+        answerSettings = {
+          points: settings.points,
+          aggressive: settings.aggressive,
+        };
+        updateAnswerPoints();
+      });
+
+      socket.on("current-state", (state) => {
+        user_list = state.users;
+        autoQuestionMeta =
+          state.gameMode === "auto" && state.autoQuestion
+            ? {
+                category: state.autoQuestion.category,
+                difficulty: state.autoQuestion.difficulty,
+                points: state.autoQuestion.points,
+                choices: state.autoQuestion.choices,
+              }
+            : null;
+        updateAnswerPoints();
+        if (user_list.length > 0) {
+          showUserList();
+        }
+        if (state.active) {
+          if (state.buzzes.length > 0) {
+            buzzlistTitle.textContent = "Qui a buzzé ?";
+            buzzList.innerHTML = "";
+            state.buzzes.forEach(renderBuzz);
+            hide(buzzerState);
+            if (!autoQuestionMeta) hide(answerPoints);
+            hide(qrCodeUserContainer);
+            hide(qrCodeHostContainer);
+            show(buzzListContainer);
+          } else {
+            updateState("active");
+          }
+        }
+      });
+
+      socket.on(
+        "auto-question-meta",
+        ({ category, difficulty, points, choices }) => {
+          autoQuestionMeta = { category, difficulty, points, choices };
+          updateAnswerPoints();
+        },
+      );
+
+      socket.on("auto-question-cleared", () => {
+        autoQuestionMeta = null;
+        updateAnswerPoints();
+      });
+
+      socket.on("answer-validation-complete", ({ correctChoice }) => {
+        const answer = autoQuestionMeta?.choices?.find(
+          ({ choice }) => choice === correctChoice,
+        )?.answer;
+        if (typeof answer === "string") {
+          const validatedAnswer = `${correctChoice} — ${answer}`;
+          buzzlistTitle.textContent = validatedAnswer;
+          boardQuestionAnswer.textContent = validatedAnswer;
+        }
+      });
+
+      socket.on("buzzer-activated", () => {
+        buzzlistTitle.textContent = "";
+        playSound(startAudio);
+        buzzList.innerHTML = "";
+        updateState("active");
+        if (autoQuestionMeta) {
+          show(buzzListContainer);
+        } else {
+          hide(buzzListContainer);
+        }
+        hide(qrCodeUserContainer);
+        hide(qrCodeHostContainer);
+        show(buzzerState);
+      });
+
+      socket.on("buzzer-deactivated", () => {
+        updateState("inactive");
+        hide(buzzListContainer);
+        hide(qrCodeUserContainer);
+        hide(qrCodeHostContainer);
+        show(buzzerState);
+      });
+
+      socket.on("event-restarted", () => {
+        user_list = [];
+        buzzList.innerHTML = "";
+        userList.innerHTML = "";
+        buzzerState.textContent = "Jeu Prêt";
+        buzzerState.classList.add("ready");
+        buzzerState.classList.remove("active", "inactive");
+        hide(answerPoints);
+        autoQuestionMeta = null;
+        buzzlistTitle.textContent = "";
+        answerPoints.classList.remove("auto-meta");
+        hide(buzzListContainer);
+        hide(userListContainer);
+        show(qrCodeUserContainer);
+        show(qrCodeHostContainer);
+        show(buzzerState);
+      });
+
+      socket.on("buzzes-updated", (buzzes) => {
+        buzzlistTitle.textContent = buzzes.length > 0 ? "Qui a buzzé ?" : "";
+        buzzList.innerHTML = "";
+        buzzes.forEach(renderBuzz);
+        hide(buzzerState);
+        if (!autoQuestionMeta) hide(answerPoints);
+        hide(qrCodeUserContainer);
+        hide(qrCodeHostContainer);
+        show(buzzListContainer);
+      });
+
+      socket.on("users-updated", (users) => {
+        user_list = users;
+        showUserList();
+      });
+
+      socket.on("user-buzzed", () => playSound(buzzerAudio));
+
+      socket.on("answer-ok", () =>
+        playSound(answerAudio, "/sound/answer-ok.mp3"),
+      );
+      socket.on("answer-ko", () =>
+        playSound(answerAudio, "/sound/answer-ko.mp3"),
+      );
+      socket.on("answer-undone", () =>
+        playSound(answerAudio, "/sound/undo.mp3"),
+      );
+
+      async function toggelFullScreen() {
+        try {
+          if (!document.fullscreenElement) {
+            await document.documentElement.requestFullscreen();
+          } else {
+            await document.exitFullscreen();
+          }
+        } catch (err) {
+          console.error("Erreur lors du changement de plein écran :", err);
+        }
+      }
+
+      document.addEventListener("dblclick", toggelFullScreen);
+    </script>
+    <script src="/pwa.js"></script>
+  </body>
+</html>
